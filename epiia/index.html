@@ -2,79 +2,992 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EPIIA - FIIA" />
   <title>Malla Curricular EPIIA — FIIA UNAS</title>
-
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Malla Curricular EPIIA — FIIA UNAS" />
-  <meta property="og:description" content="Prerrequisitos, créditos acumulados, resumen por ciclo y guardado en Google Drive." />
-  <meta property="og:image" content="https://lh3.googleusercontent.com/d/18Pzh7NFu6fuMAc4ykcsvYZ2ogRHzHbOL" />
-  <meta property="og:image:alt" content="Insignia FIIA UNAS" />
-
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      /* Paleta extraída de la insignia FIIA - UNAS */
+      --bg: #eef8fc;
+      --panel: #ffffff;
+      --ink: #111815;
+      --muted: #455a53;
+
+      --fiia-forest: #1e7a3c;      /* Verde cinta "TINGO MARIA" */
+      --fiia-leaf: #55a630;        /* Verde campos */
+      --fiia-green-soft: #e6f5ea;
+      --fiia-sky: #0096c7;         /* Celeste cielo */
+      --fiia-sky-soft: #e0f5fc;
+      --fiia-gold: #e0a800;        /* Amarillo rayos de sol */
+      --fiia-gold-soft: #fff8db;
+      --fiia-accent: #c44900;      /* Detalle piña / libro */
+
+      --ok: #1e7a3c;
+      --ok-bg: #dcfce7;
+      --open: #0077b6;
+      --open-bg: #e0f4fc;
+      --near: #b45309;
+      --near-bg: #fef3c7;
+      --lock: #64748b;
+      --lock-bg: #f1f5f9;
+      --pre: #0077b6;
+      --unl: #1e7a3c;
+      --nav-h: 62px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: linear-gradient(160deg, #0077b6 0%, #1e7a3c 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      background: linear-gradient(180deg, #dff3fb 0%, var(--bg) 52%, #e8f5ec 100%);
+      color: var(--ink);
+      padding: 10px 10px calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+      -webkit-text-size-adjust: 100%;
     }
-    .card {
-      width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      color: #111815;
-      border-radius: 18px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+
+    .header {
+      background: linear-gradient(135deg, #ffffff 0%, #f0faf3 60%, #eaf8fc 100%);
+      border: 1.5px solid #9fd4b1;
+      border-left: 5px solid var(--fiia-forest);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 3px 10px rgba(30, 122, 60, 0.08);
     }
-    .logo {
-      width: 86px;
-      height: 86px;
+
+    .insignia-wrap {
+      flex: 0 0 60px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #1e7a3c;
-      margin: 0 auto 14px;
-      display: block;
-      background: #e6f5ea;
+      background: #ffffff;
+      border: 2.5px solid var(--fiia-forest);
+      box-shadow: 0 0 0 2px var(--fiia-sky-soft);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .kicker {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: #0077b6;
-    }
-    h1 { font-size: 1.25rem; margin-top: 4px; color: #1e7a3c; }
-    p { font-size: 0.88rem; color: #455a53; margin-top: 8px; line-height: 1.45; }
-    .btn {
-      display: inline-block;
-      margin-top: 18px;
+
+    .insignia-wrap img {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
-      background: #1e7a3c;
-      color: #fff;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 0.95rem;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    .note { margin-top: 12px; font-size: 0.75rem; color: #64748b; }
+
+    .logo-fallback {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--fiia-forest);
+      letter-spacing: 0.4px;
+    }
+
+    .header-copy { min-width: 0; flex: 1; }
+    .kicker {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      color: var(--fiia-sky);
+    }
+    .header h1 {
+      font-size: 1rem;
+      line-height: 1.2;
+      color: var(--fiia-forest);
+      margin-top: 1px;
+    }
+    .header p { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid #b8dec5;
+      border-top: 3px solid var(--fiia-forest);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .kpi:nth-child(2) { border-top-color: var(--fiia-sky); }
+    .kpi:nth-child(3) { border-top-color: var(--fiia-gold); }
+    .kpi:nth-child(4) { border-top-color: var(--fiia-accent); }
+
+    .kpi .lbl { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; font-weight: 800; }
+    .kpi .val { font-size: 0.94rem; font-weight: 800; margin-top: 1px; color: var(--ink); }
+
+    .toolbar, .jump-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+      scrollbar-width: thin;
+    }
+
+    button, select {
+      border: 1px solid #8fc4a2;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    .jump-bar button {
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      border-color: var(--fiia-sky);
+      color: var(--fiia-sky);
+      background: #f5fcff;
+    }
+
+    button:active { background: var(--fiia-green-soft); }
+    button.primary { background: var(--fiia-sky); color: #fff; border-color: var(--fiia-sky); }
+    button.ok-btn { background: var(--fiia-forest); color: #fff; border-color: var(--fiia-forest); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .canvas-card {
+      background: var(--panel);
+      border: 1.5px solid #9fd4b1;
+      border-radius: 12px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      height: 52vh;
+      min-height: 310px;
+      touch-action: pan-x pan-y;
+    }
+
+    svg#scene { display: block; background: #f8fcfa; }
+
+    .bus-box { fill: var(--fiia-forest); rx: 6; }
+    .bus-txt { fill: #fff; font-size: 11px; font-weight: 700; }
+    .feeder { stroke: #94c7a4; stroke-width: 1.25; fill: none; }
+
+    .edge {
+      fill: none;
+      stroke: #7a9ca6;
+      stroke-width: 1.4;
+      opacity: 0.45;
+    }
+    .edge.met { stroke: var(--fiia-forest); opacity: 0.78; }
+    .edge.dim { opacity: 0.06; }
+    .edge.hi-pre { stroke: var(--pre); stroke-width: 3; opacity: 1; }
+    .edge.hi-unl { stroke: var(--unl); stroke-width: 3; opacity: 1; }
+
+    .node-g { cursor: pointer; }
+    .node-g.dim { opacity: 0.18; }
+    .node-box { rx: 7; stroke-width: 1.75; }
+    .node-g.st-approved .node-box { fill: var(--ok-bg); stroke: var(--ok); }
+    .node-g.st-open .node-box { fill: var(--open-bg); stroke: var(--open); }
+    .node-g.st-near .node-box { fill: var(--near-bg); stroke: var(--near); }
+    .node-g.st-lock .node-box { fill: var(--lock-bg); stroke: var(--lock); }
+
+    .node-g.hi-sel .node-box { stroke: var(--fiia-accent); stroke-width: 3.4; }
+    .node-g.hi-pre .node-box { stroke: var(--pre); stroke-width: 3.2; }
+    .node-g.hi-unl .node-box { stroke: var(--unl); stroke-width: 3.2; }
+
+    .code-t { font-size: 9.5px; font-weight: 700; fill: #1c3a32; pointer-events: none; }
+    .name-t { font-size: 10px; font-weight: 600; fill: #111815; pointer-events: none; }
+    .meta-t { font-size: 8.8px; font-weight: 700; pointer-events: none; }
+    .chk-box { rx: 3; stroke: var(--fiia-forest); stroke-width: 1.3; fill: #fff; }
+    .chk-mark { font-size: 10.5px; font-weight: 800; fill: var(--fiia-forest); pointer-events: none; }
+
+    .inspector-card {
+      background: var(--panel);
+      border: 1.5px solid #9fd4b1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .inspector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; margin-right: 4px; margin-bottom: 4px;
+    }
+    .p-ok { background: var(--ok-bg); color: var(--ok); }
+    .p-open { background: var(--open-bg); color: var(--open); }
+    .p-near { background: var(--near-bg); color: var(--near); }
+    .p-lock { background: var(--lock-bg); color: var(--lock); }
+
+    .panel-card {
+      background: var(--panel);
+      border: 1.5px solid #9fd4b1;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .panel-card h2 {
+      font-size: 0.96rem;
+      color: var(--fiia-forest);
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--fiia-green-soft);
+      padding-bottom: 6px;
+    }
+    .panel-card h3 { font-size: 0.82rem; color: var(--muted); margin: 10px 0 6px; }
+
+    .list-item {
+      font-size: 0.81rem;
+      padding: 8px 10px;
+      border: 1px solid #cce6d5;
+      border-radius: 9px;
+      margin-bottom: 6px;
+      background: #f6fcf8;
+    }
+    .small { font-size: 0.75rem; color: var(--muted); }
+
+    /* Estilos de la nueva pestaña Resumen */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sum-box {
+      background: linear-gradient(135deg, #f3fbf6 0%, #eaf7fc 100%);
+      border: 1px solid #b5dec4;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .sum-box .big {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--fiia-forest);
+      line-height: 1.1;
+    }
+    .sum-box.sky .big { color: var(--fiia-sky); }
+    .sum-box .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 12px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 13px;
+      background: #dfeee5;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #b5dec4;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--fiia-forest) 0%, var(--fiia-leaf) 55%, var(--fiia-sky) 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .ppp-banner {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      border: 1px solid #f0d37d;
+      background: var(--fiia-gold-soft);
+      color: #7c5800;
+    }
+    .ppp-banner.done {
+      border-color: #8fd1a6;
+      background: var(--ok-bg);
+      color: var(--fiia-forest);
+    }
+
+    .cycle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid #d2e8da;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #fafdfb;
+    }
+    .cycle-name {
+      flex: 0 0 62px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--fiia-forest);
+    }
+    .cycle-bar {
+      flex: 1;
+      height: 8px;
+      background: #e3f1e8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cycle-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--fiia-sky);
+      border-radius: 999px;
+    }
+    .cycle-stats {
+      flex: 0 0 112px;
+      text-align: right;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--fiia-forest);
+      border-top: 3px solid var(--fiia-gold);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    .bottom-nav button {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: #dff5e6;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .bottom-nav button.active {
+      background: #14582a;
+      color: #ffffff;
+      box-shadow: inset 0 3px 0 #70d6ff;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <img class="logo" src="https://lh3.googleusercontent.com/d/18Pzh7NFu6fuMAc4ykcsvYZ2ogRHzHbOL" alt="Insignia FIIA UNAS" />
-    <div class="kicker">FIIA · UNAS</div>
-    <h1>Malla Curricular — EPIIA</h1>
-    <p>Avance, créditos acumulados y resumen por ciclo sincronizado con Google Drive.</p>
-    <a class="btn" href="https://script.google.com/macros/s/AKfycbx74UDVtQ83q6UBPlj12vnJFxu2K-OWzekaeCvs0jsqtfl15pUhyKX9M9hUgggkSl_x/exec" rel="noopener">
-      Abrir malla interactiva
-    </a>
-    <div class="note">En iPhone, si WhatsApp abre un visor interno, usa "Abrir en Safari".</div>
-  </main>
+  <div class="header">
+    <div class="insignia-wrap" id="insigniaBox">
+      <img id="insigniaImg" src="https://lh3.googleusercontent.com/d/18Pzh7NFu6fuMAc4ykcsvYZ2ogRHzHbOL" alt="Insignia FIIA UNAS" />
+      <span class="logo-fallback" id="logoFallback" style="display:none;">FIIA</span>
+    </div>
+    <div class="header-copy">
+      <div class="kicker">Facultad de Ingeniería en Industrias Alimentarias · UNAS</div>
+      <h1>Malla Curricular — EPIIA</h1>
+      <p>Toca un curso para ver sus flechas. Marca <strong>Aprobado</strong> en el inspector o en ✓.</p>
+      <p id="syncStatus" style="font-size:0.7rem; font-weight:700; color:#1e7a3c; margin-top:3px;">
+        ☁️ Conectando con Google Drive...
+      </p>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div id="view-diagram" class="view active">
+    <div class="jump-bar" id="jumpBar"></div>
+
+    <div class="toolbar">
+      <select id="filterMode" aria-label="Vista de flechas">
+        <option value="all">Todas las flechas</option>
+        <option value="unmet">Solo pendientes</option>
+        <option value="focus">Solo foco</option>
+      </select>
+      <button id="btnZoomIn">Zoom +</button>
+      <button id="btnZoomOut">Zoom -</button>
+      <button id="btnZoom1">100%</button>
+      <button id="btnClearFocus">Quitar foco</button>
+    </div>
+
+    <div class="canvas-card" id="canvasCard">
+      <svg id="scene" width="2520" height="920" viewBox="0 0 2520 920">
+        <defs>
+          <marker id="m-def" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7a9ca6"/>
+          </marker>
+          <marker id="m-met" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e7a3c"/>
+          </marker>
+          <marker id="m-pre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0077b6"/>
+          </marker>
+          <marker id="m-unl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e7a3c"/>
+          </marker>
+        </defs>
+        <g id="vp">
+          <g id="gBuses"></g>
+          <g id="gEdges"></g>
+          <g id="gNodes"></g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="inspector-card">
+      <div class="inspector-top">
+        <strong id="inspTitle" class="small" style="color:#111815;">Ningún curso enfocado</strong>
+        <button id="btnToggleApproved" class="primary" disabled>Marcar aprobado</button>
+      </div>
+      <div id="inspector" class="small">Toca cualquier recuadro de la malla para inspeccionar qué requiere y qué abre.</div>
+    </div>
+  </div>
+
+  <div id="view-strategy" class="view">
+    <div class="panel-card">
+      <h2>Estrategia de matrícula · EPIIA</h2>
+      <h3>1. Ya abiertos (listos para llevar)</h3>
+      <div id="openList"></div>
+      <h3>2. Mayor palanca (desbloquean más cursos)</h3>
+      <div id="leverageList"></div>
+      <h3>3. Cerca de abrirse (falta 1 prerrequisito)</h3>
+      <div id="nearList"></div>
+    </div>
+  </div>
+
+  <div id="view-summary" class="view">
+    <div class="panel-card">
+      <h2>Resumen de avance · EPIIA — FIIA</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Avance de créditos totales</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div id="pppBanner" class="ppp-banner"></div>
+      <h3>Detalle por ciclo</h3>
+      <div id="cycleSummary"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-tab="view-diagram" class="active">Diagrama</button>
+    <button data-tab="view-strategy">Estrategia</button>
+    <button data-tab="view-summary">Resumen</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'fiia_iia_approved_v1';
+    const LOGO_KEY = 'fiia_iia_logo_v1';
+    const CREDITS_CYCLE = { 1:21, 2:22, 3:21, 4:21, 5:22, 6:20, 7:21, 8:20, 9:24, 10:17 };
+
+    const syncStatus = document.getElementById('syncStatus');
+    const isCloud = !!(window.google && google.script && google.script.run);
+
+    function setSyncText(msg, color) {
+      if (!syncStatus) return;
+      syncStatus.textContent = msg;
+      syncStatus.style.color = color || '#1e7a3c';
+    }
+
+    const insigniaImg = document.getElementById('insigniaImg');
+    const logoFallback = document.getElementById('logoFallback');
+
+    function applyLogo(src) {
+      if (typeof src === 'string' && (src.startsWith('data:image') || src.startsWith('http'))) {
+        insigniaImg.src = src;
+        insigniaImg.style.display = 'block';
+        logoFallback.style.display = 'none';
+      }
+    }
+
+    insigniaImg.onerror = () => {
+      insigniaImg.style.display = 'none';
+      logoFallback.style.display = 'block';
+    };
+
+    try {
+      const savedLogo = localStorage.getItem(LOGO_KEY);
+      if (savedLogo) applyLogo(savedLogo);
+    } catch {}
+
+    const COURSES = [
+      { c:1, code:'IA050101', name:'Dibujo y Geom. Descr.', cr:4, pre:[] },
+      { c:1, code:'IA050102', name:'Intro. Ind. Alimentaria', cr:2, pre:[] },
+      { c:1, code:'IA050103', name:'Matemática I', cr:4, pre:[] },
+      { c:1, code:'IA050104', name:'Lenguaje y Redacción', cr:3, pre:[] },
+      { c:1, code:'IA050105', name:'Biología General', cr:4, pre:[] },
+      { c:1, code:'IA050106', name:'Química General', cr:4, pre:[] },
+
+      { c:2, code:'IA050201', name:'Diseño en Ingeniería', cr:4, pre:['IA050101'] },
+      { c:2, code:'IA050202', name:'Taller Tecnológico I', cr:2, pre:['IA050102'] },
+      { c:2, code:'IA050203', name:'Química Orgánica', cr:4, pre:['IA050106'] },
+      { c:2, code:'IA050204', name:'Estadística General', cr:4, pre:['IA050103'] },
+      { c:2, code:'IA050205', name:'Matemática II', cr:4, pre:['IA050103'] },
+      { c:2, code:'IA050206', name:'Cult. Paz y Def. Nac.', cr:3, pre:[] },
+      { c:2, code:'IA050207', name:'Act. Libre I (Dep.)', cr:1, pre:[] },
+
+      { c:3, code:'IA050301', name:'Bioquímica General', cr:4, pre:['IA050203'] },
+      { c:3, code:'IA050302', name:'Fenómenos de Transp.', cr:4, pre:['IA050205'] },
+      { c:3, code:'IA050303', name:'Gestión Empresarial', cr:3, pre:[] },
+      { c:3, code:'IA050304', name:'Química Analítica', cr:4, pre:['IA050106'] },
+      { c:3, code:'IA050305', name:'Taller Tecnológico II', cr:2, pre:['IA050102'] },
+      { c:3, code:'IA050306', name:'Física I', cr:4, pre:['IA050205'] },
+
+      { c:4, code:'IA050401', name:'Bioquímica de Alimentos', cr:4, pre:['IA050301'] },
+      { c:4, code:'IA050402', name:'Fisicoquímica', cr:4, pre:['IA050203','IA050306'] },
+      { c:4, code:'IA050403', name:'Inglés Técnico', cr:1, pre:[] },
+      { c:4, code:'IA050404', name:'Intro. Ing. Alimentos', cr:3, pre:['IA050302'] },
+      { c:4, code:'IA050405', name:'Mecánica de Fluidos', cr:4, pre:['IA050302'] },
+      { c:4, code:'IA050406', name:'Termodinámica', cr:4, pre:['IA050306'] },
+      { c:4, code:'IA050407', name:'Act. Libre II (Cívica)', cr:1, pre:[] },
+
+      { c:5, code:'IA050501', name:'Mét. Estadísticos Ing.', cr:4, pre:['IA050204'] },
+      { c:5, code:'IA050502', name:'Microbiología Alim. I', cr:3, pre:['IA050301'] },
+      { c:5, code:'IA050503', name:'Química de Alimentos', cr:4, pre:['IA050401'] },
+      { c:5, code:'IA050504', name:'Reología', cr:3, pre:['IA050405'] },
+      { c:5, code:'IA050505', name:'Diseño Envases/Emb.', cr:3, pre:['IA050306'] },
+      { c:5, code:'IA050506', name:'Transf. Calor y Masa', cr:4, pre:['IA050406'] },
+      { c:5, code:'IA050507', name:'Act. Libre III (Cult.)', cr:1, pre:[] },
+
+      { c:6, code:'IA050601', name:'Análisis de Alimentos I', cr:4, pre:['IA050304','IA050503'] },
+      { c:6, code:'IA050602', name:'Conservación Alimentos', cr:3, pre:['IA050401'] },
+      { c:6, code:'IA050603', name:'Proy. Agroindustriales', cr:3, pre:['IA050501'] },
+      { c:6, code:'IA050604', name:'Instr. de Operaciones', cr:3, pre:['IA050505'] },
+      { c:6, code:'IA050605', name:'Microbiología Alim. II', cr:4, pre:['IA050502'] },
+      { c:6, code:'IA050606', name:'Tecnología Post Cosecha', cr:3, pre:['IA050401'] },
+
+      { c:7, code:'IA050701', name:'Análisis de Alimentos II', cr:3, pre:['IA050601'] },
+      { c:7, code:'IA050702', name:'Eval. Sensorial Alim.', cr:3, pre:['IA050501'] },
+      { c:7, code:'IA050703', name:'Fund. Investigación', cr:2, pre:['IA050501'] },
+      { c:7, code:'IA050704', name:'Ing. de Alimentos I', cr:4, pre:['IA050506'] },
+      { c:7, code:'IA050705', name:'Tec. Café y Cacao', cr:3, pre:['IA050602'] },
+      { c:7, code:'IA050706', name:'Tec. Frutas y Hort.', cr:3, pre:['IA050602'] },
+      { c:7, code:'IA050707', name:'Electivo Grupo I', cr:3, pre:[] },
+
+      { c:8, code:'IA050801', name:'Alim. y Nutrición Hum.', cr:3, pre:['IA050503'] },
+      { c:8, code:'IA050802', name:'Ing. de Alimentos II', cr:4, pre:['IA050704'] },
+      { c:8, code:'IA050803', name:'Ingeniería del Frío', cr:4, pre:['IA050506'] },
+      { c:8, code:'IA050804', name:'Ing. Enzimática', cr:3, pre:['IA050704'] },
+      { c:8, code:'IA050805', name:'Tecnologías Cárnicas', cr:3, pre:['IA050602','IA050605'] },
+      { c:8, code:'IA050806', name:'Electivo Grupo II', cr:3, pre:[] },
+
+      { c:9, code:'IA050901', name:'Aseg. y Control Calidad', cr:3, pre:['IA050501'] },
+      { c:9, code:'IA050902', name:'Biotecnología Alim.', cr:3, pre:['IA050804'] },
+      { c:9, code:'IA050903', name:'Nuevos Prod. I+D+I', cr:3, pre:['IA050706'] },
+      { c:9, code:'IA050904', name:'Plantas Agroind.', cr:3, pre:['IA050604'] },
+      { c:9, code:'IA050905', name:'Práctica Pre Prof.', cr:3, pre:[], note:'Req. 160 créditos' },
+      { c:9, code:'IA050906', name:'Seminario Invest. I', cr:3, pre:['IA050703'] },
+      { c:9, code:'IA050907', name:'Ind. Lácteas', cr:3, pre:['IA050602'] },
+      { c:9, code:'IA050908', name:'Electivo Grupo I', cr:3, pre:[] },
+
+      { c:10, code:'IA051001', name:'Nanotec. Alimentos', cr:4, pre:['IA050802'] },
+      { c:10, code:'IA051003', name:'Simulación y Optim.', cr:4, pre:['IA050802'] },
+      { c:10, code:'IA051004', name:'Aceites y Grasas', cr:3, pre:['IA050602'] },
+      { c:10, code:'IA051005', name:'Electivo Grupo II', cr:3, pre:[] },
+      { c:10, code:'IA051006', name:'Trabajo Investigación', cr:3, pre:['IA050906'] }
+    ];
+
+    const byCode = Object.fromEntries(COURSES.map(x => [x.code, x]));
+    const unlocks = Object.fromEntries(COURSES.map(x => [x.code, []]));
+    COURSES.forEach(x => x.pre.forEach(p => unlocks[p] && unlocks[p].push(x.code)));
+
+    let initialApproved = [];
+    try { initialApproved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
+    let approved = new Set(Array.isArray(initialApproved) ? initialApproved : []);
+    let focusCode = null;
+    let zoom = 0.72;
+    let cloudReady = false;
+
+    const COL_W = 166, GAP_X = 84, START_X = 24;
+    const NODE_H = 56, GAP_Y = 24, BUS_Y = 44, TOP_Y = 104;
+    const pos = {};
+
+    const gBuses = document.getElementById('gBuses');
+    const gEdges = document.getElementById('gEdges');
+    const gNodes = document.getElementById('gNodes');
+    const jumpBar = document.getElementById('jumpBar');
+    const canvasCard = document.getElementById('canvasCard');
+
+    for (let cyc = 1; cyc <= 10; cyc++) {
+      const x = START_X + (cyc - 1) * (COL_W + GAP_X);
+      const btn = document.createElement('button');
+      btn.textContent = `${cyc}°`;
+      btn.onclick = () => {
+        canvasCard.scrollTo({ left: Math.max(0, x * zoom - 16), behavior: 'smooth' });
+      };
+      jumpBar.appendChild(btn);
+
+      const bus = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      bus.innerHTML = `
+        <rect class="bus-box" x="${x}" y="${BUS_Y - 22}" width="${COL_W}" height="30"/>
+        <text class="bus-txt" x="${x + COL_W/2}" y="${BUS_Y - 3}" text-anchor="middle">BUS ${cyc}° (${CREDITS_CYCLE[cyc]} cr)</text>
+      `;
+      gBuses.appendChild(bus);
+
+      COURSES.filter(n => n.c === cyc).forEach((n, idx) => {
+        const y = TOP_Y + idx * (NODE_H + GAP_Y);
+        pos[n.code] = { x, y, w: COL_W, h: NODE_H };
+
+        const feeder = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        feeder.setAttribute('class', 'feeder');
+        feeder.setAttribute('x1', x + 12); feeder.setAttribute('y1', BUS_Y + 8);
+        feeder.setAttribute('x2', x + 12); feeder.setAttribute('y2', y);
+        gEdges.appendChild(feeder);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-g');
+        g.dataset.code = n.code;
+        g.innerHTML = `
+          <rect class="node-box" x="${x}" y="${y}" width="${COL_W}" height="${NODE_H}"/>
+          <rect class="chk-box" x="${x + 6}" y="${y + 6}" width="18" height="18" data-chkbox="${n.code}"/>
+          <text class="chk-mark" x="${x + 11.5}" y="${y + 19}" data-chk="${n.code}"></text>
+          <text class="code-t" x="${x + 30}" y="${y + 18}">${n.code} · ${n.cr}cr</text>
+          <text class="name-t" x="${x + 8}" y="${y + 36}">${n.name}</text>
+          <text class="meta-t" x="${x + 8}" y="${y + 50}" data-meta="${n.code}"></text>
+        `;
+        gNodes.appendChild(g);
+      });
+    }
+
+    const edges = [];
+    COURSES.forEach(dst => {
+      dst.pre.forEach((src, i) => {
+        const a = pos[src], b = pos[dst.code];
+        if (!a || !b) return;
+        const x1 = a.x + a.w, y1 = a.y + a.h / 2;
+        const x2 = b.x,       y2 = b.y + b.h / 2;
+        const laneOffset = ((i % 3) - 1) * 8;
+        const midX = x1 + (x2 - x1) * 0.5 + laneOffset;
+        const d = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('class', 'edge');
+        path.setAttribute('d', d);
+        path.setAttribute('marker-end', 'url(#m-def)');
+        gEdges.appendChild(path);
+        edges.push({ src, dst: dst.code, el: path });
+      });
+    });
+
+    function getStatus(code) {
+      if (approved.has(code)) return 'approved';
+      const missing = byCode[code].pre.filter(p => !approved.has(p));
+      if (missing.length === 0) return 'open';
+      if (missing.length === 1) return 'near';
+      return 'lock';
+    }
+
+    function save() {
+      const list = [...approved];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+      if (!isCloud || !cloudReady) return;
+      setSyncText('☁️ Guardando cambios en Drive...', '#0077b6');
+      google.script.run
+        .withSuccessHandler(() => setSyncText('☁️ Guardado en Google Drive', '#1e7a3c'))
+        .withFailureHandler(() => setSyncText('⚠️ Sin conexión (guardado local)', '#b45309'))
+        .saveApproved(list);
+    }
+
+    function applyZoom() {
+      const vp = document.getElementById('vp');
+      const svg = document.getElementById('scene');
+      vp.setAttribute('transform', `scale(${zoom})`);
+      svg.setAttribute('width', Math.round(2520 * zoom));
+      svg.setAttribute('height', Math.round(920 * zoom));
+    }
+
+    function renderAll() {
+      save();
+      const filterMode = document.getElementById('filterMode').value;
+      const preSet = focusCode ? new Set(byCode[focusCode].pre) : new Set();
+      const unlSet = focusCode ? new Set(unlocks[focusCode]) : new Set();
+
+      document.querySelectorAll('.node-g').forEach(g => {
+        const code = g.dataset.code;
+        const st = getStatus(code);
+        const missing = byCode[code].pre.filter(p => !approved.has(p));
+        g.className.baseVal = `node-g st-${st}`;
+
+        if (focusCode) {
+          if (code === focusCode) g.classList.add('hi-sel');
+          else if (preSet.has(code)) g.classList.add('hi-pre');
+          else if (unlSet.has(code)) g.classList.add('hi-unl');
+          else if (filterMode === 'focus') g.classList.add('dim');
+        }
+
+        const chk = g.querySelector(`[data-chk="${code}"]`);
+        chk.textContent = st === 'approved' ? '✓' : '';
+
+        const meta = g.querySelector(`[data-meta="${code}"]`);
+        if (st === 'approved') {
+          meta.setAttribute('fill', '#1e7a3c');
+          meta.textContent = `APROBADO · Abre ${unlocks[code].length}`;
+        } else if (st === 'open') {
+          meta.setAttribute('fill', '#0077b6');
+          meta.textContent = byCode[code].note ? `ABIERTO (${byCode[code].note})` : `ABIERTO · Abre ${unlocks[code].length}`;
+        } else {
+          meta.setAttribute('fill', st === 'near' ? '#b45309' : '#64748b');
+          meta.textContent = `Falta ${missing.length}: ${missing.map(m => m.slice(-4)).join(',')}`;
+        }
+      });
+
+      edges.forEach(({ src, dst, el }) => {
+        const met = approved.has(src);
+        el.className.baseVal = met ? 'edge met' : 'edge';
+        el.setAttribute('marker-end', met ? 'url(#m-met)' : 'url(#m-def)');
+
+        if (filterMode === 'unmet' && met) el.classList.add('dim');
+        if (focusCode) {
+          const isPre = dst === focusCode && preSet.has(src);
+          const isUnl = src === focusCode && unlSet.has(dst);
+          if (isPre) {
+            el.classList.add('hi-pre');
+            el.setAttribute('marker-end', 'url(#m-pre)');
+          } else if (isUnl) {
+            el.classList.add('hi-unl');
+            el.setAttribute('marker-end', 'url(#m-unl)');
+          } else if (filterMode === 'focus') {
+            el.classList.add('dim');
+          }
+        }
+      });
+
+      renderKPIs();
+      renderStrategy();
+      renderSummary();
+      renderInspector();
+    }
+
+    function renderKPIs() {
+      const totalCr = COURSES.reduce((s, c) => s + c.cr, 0);
+      const appCr = COURSES.filter(c => approved.has(c.code)).reduce((s, c) => s + c.cr, 0);
+      const openCourses = COURSES.filter(c => getStatus(c.code) === 'open');
+      const openCr = openCourses.reduce((s, c) => s + c.cr, 0);
+      const nearCourses = COURSES.filter(c => getStatus(c.code) === 'near');
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><div class="lbl">Aprobados</div><div class="val" style="color:#1e7a3c">${approved.size}/${COURSES.length} (${appCr}/${totalCr} cr)</div></div>
+        <div class="kpi"><div class="lbl">Abiertos ahora</div><div class="val" style="color:#0077b6">${openCourses.length} (${openCr} cr)</div></div>
+        <div class="kpi"><div class="lbl">A 1 curso de abrir</div><div class="val" style="color:#b45309">${nearCourses.length}</div></div>
+        <div class="kpi"><div class="lbl">Enfocado</div><div class="val" style="color:#c44900">${focusCode ? focusCode.slice(-4) : 'Ninguno'}</div></div>
+      `;
+    }
+
+    function renderStrategy() {
+      const open = COURSES.filter(c => getStatus(c.code) === 'open');
+      document.getElementById('openList').innerHTML = open.length
+        ? open.map(c => `<div class="list-item"><strong>${c.code}</strong> · ${c.name} <span class="small">(${c.c}° · ${c.cr}cr · abre ${unlocks[c.code].length})</span></div>`).join('')
+        : '<div class="small">Ningún curso pendiente está abierto.</div>';
+
+      const pendingWithLeverage = COURSES
+        .filter(c => !approved.has(c.code))
+        .map(c => ({ c, lev: unlocks[c.code].length, st: getStatus(c.code) }))
+        .sort((a, b) => b.lev - a.lev)
+        .slice(0, 8);
+
+      document.getElementById('leverageList').innerHTML = pendingWithLeverage.map(({ c, lev, st }) => {
+        const badge = st === 'open' ? '<span class="pill p-open">ABIERTO</span>'
+                    : st === 'near' ? '<span class="pill p-near">FALTA 1</span>'
+                    : '<span class="pill p-lock">BLOQUEADO</span>';
+        return `<div class="list-item">${badge}<strong>${c.code}</strong> · ${c.name} <span class="small">(abre ${lev})</span></div>`;
+      }).join('');
+
+      const near = COURSES.filter(c => getStatus(c.code) === 'near');
+      document.getElementById('nearList').innerHTML = near.length
+        ? near.map(c => {
+            const miss = c.pre.filter(p => !approved.has(p)).map(p => `${p} (${byCode[p].name})`).join(', ');
+            return `<div class="list-item"><strong>${c.code}</strong> · ${c.name}<br><span class="small">Esperar/aprobar: ${miss}</span></div>`;
+          }).join('')
+        : '<div class="small">Sin cursos a 1 prerrequisito.</div>';
+    }
+
+    function renderSummary() {
+      const totalCourses = COURSES.length;
+      const appCourses = approved.size;
+      const pendingCourses = totalCourses - appCourses;
+
+      const totalCr = COURSES.reduce((s, c) => s + c.cr, 0);
+      const appCr = COURSES.filter(c => approved.has(c.code)).reduce((s, c) => s + c.cr, 0);
+      const pendingCr = totalCr - appCr;
+      const pct = totalCr ? Math.round((appCr / totalCr) * 100) : 0;
+
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="sum-box">
+          <div class="big">${appCourses} / ${totalCourses}</div>
+          <div class="sub">Cursos aprobados</div>
+        </div>
+        <div class="sum-box sky">
+          <div class="big">${appCr} / ${totalCr}</div>
+          <div class="sub">Créditos acumulados</div>
+        </div>
+        <div class="sum-box">
+          <div class="big">${pendingCourses}</div>
+          <div class="sub">Cursos por llevar</div>
+        </div>
+        <div class="sum-box sky">
+          <div class="big">${pendingCr}</div>
+          <div class="sub">Créditos restantes</div>
+        </div>
+      `;
+
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const pppBanner = document.getElementById('pppBanner');
+      if (appCr >= 160) {
+        pppBanner.className = 'ppp-banner done';
+        pppBanner.textContent = `✓ Requisito cumplido para Práctica Pre Profesional (${appCr}/160 créditos acumulados).`;
+      } else {
+        pppBanner.className = 'ppp-banner';
+        pppBanner.textContent = `Práctica Pre Profesional (IA050905): te faltan ${160 - appCr} créditos para llegar a los 160.`;
+      }
+
+      let rows = '';
+      for (let cyc = 1; cyc <= 10; cyc++) {
+        const list = COURSES.filter(c => c.c === cyc);
+        const doneList = list.filter(c => approved.has(c.code));
+        const crTotal = list.reduce((s, c) => s + c.cr, 0);
+        const crDone = doneList.reduce((s, c) => s + c.cr, 0);
+        const cycPct = crTotal ? Math.round((crDone / crTotal) * 100) : 0;
+
+        rows += `
+          <div class="cycle-row">
+            <div class="cycle-name">${cyc}° Ciclo</div>
+            <div class="cycle-bar"><span style="width:${cycPct}%"></span></div>
+            <div class="cycle-stats">${doneList.length}/${list.length} · ${crDone}/${crTotal} cr</div>
+          </div>
+        `;
+      }
+      document.getElementById('cycleSummary').innerHTML = rows;
+    }
+
+    function renderInspector() {
+      const title = document.getElementById('inspTitle');
+      const box = document.getElementById('inspector');
+      const btn = document.getElementById('btnToggleApproved');
+
+      if (!focusCode) {
+        title.textContent = 'Ningún curso enfocado';
+        btn.disabled = true;
+        btn.className = 'primary';
+        btn.textContent = 'Marcar aprobado';
+        box.textContent = 'Toca cualquier recuadro de la malla para inspeccionar qué requiere y qué abre.';
+        return;
+      }
+
+      const c = byCode[focusCode];
+      const st = getStatus(focusCode);
+      const isApp = approved.has(focusCode);
+      const missing = c.pre.filter(p => !approved.has(p));
+
+      title.textContent = `${c.code} — ${c.name} (${c.c}° · ${c.cr} cr)`;
+      btn.disabled = false;
+      btn.className = isApp ? 'ok-btn' : 'primary';
+      btn.textContent = isApp ? '✓ Aprobado (quitar)' : 'Marcar aprobado';
+
+      const preHtml = c.pre.length
+        ? c.pre.map(p => `<span class="pill ${approved.has(p) ? 'p-ok' : 'p-lock'}">${p} ${byCode[p].name}</span>`).join('')
+        : `<span class="small">${c.note || 'Ninguno'}</span>`;
+      const unlHtml = unlocks[focusCode].length
+        ? unlocks[focusCode].map(u => `<span class="pill p-open">${u} ${byCode[u].name}</span>`).join('')
+        : '<span class="small">Ninguno</span>';
+
+      box.innerHTML = `
+        <div style="margin-bottom:4px;">Estado: <strong>${st.toUpperCase()}</strong> ${missing.length ? `· Faltan: ${missing.join(', ')}` : ''}</div>
+        <div style="margin-bottom:4px;"><strong>Requiere:</strong> ${preHtml}</div>
+        <div><strong>Desbloquea:</strong> ${unlHtml}</div>
+      `;
+    }
+
+    gNodes.addEventListener('click', e => {
+      const g = e.target.closest('.node-g');
+      if (!g) return;
+      const code = g.dataset.code;
+      const hitCheck = e.target.dataset && (e.target.dataset.chkbox === code || e.target.dataset.chk === code);
+
+      if (hitCheck) {
+        if (approved.has(code)) approved.delete(code);
+        else approved.add(code);
+      }
+      focusCode = code;
+      renderAll();
+    });
+
+    document.getElementById('btnToggleApproved').onclick = () => {
+      if (!focusCode) return;
+      if (approved.has(focusCode)) approved.delete(focusCode);
+      else approved.add(focusCode);
+      renderAll();
+    };
+
+    document.querySelectorAll('.bottom-nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    document.getElementById('filterMode').onchange = renderAll;
+    document.getElementById('btnClearFocus').onclick = () => { focusCode = null; renderAll(); };
+
+    const setZoom = z => { zoom = Math.min(1.4, Math.max(0.45, z)); applyZoom(); renderAll(); };
+    document.getElementById('btnZoomIn').onclick = () => setZoom(zoom + 0.14);
+    document.getElementById('btnZoomOut').onclick = () => setZoom(zoom - 0.14);
+    document.getElementById('btnZoom1').onclick = () => setZoom(1);
+
+    applyZoom();
+    renderAll();
+
+    if (isCloud) {
+      google.script.run
+        .withSuccessHandler(state => {
+          if (state && Array.isArray(state.approved)) {
+            approved = new Set(state.approved.filter(k => byCode[k]));
+          }
+          if (state && state.logo && (state.logo.startsWith('data:image') || state.logo.startsWith('http'))) {
+            applyLogo(state.logo);
+            try { localStorage.setItem(LOGO_KEY, state.logo); } catch {}
+          }
+          cloudReady = true;
+          setSyncText('☁️ Sincronizado con Google Drive', '#1e7a3c');
+          renderAll();
+        })
+        .withFailureHandler(() => {
+          cloudReady = true;
+          setSyncText('⚠️ No se pudo leer Drive (modo local)', '#b45309');
+        })
+        .loadState();
+    } else {
+      setSyncText('💻 Modo local (abre desde la URL de Apps Script para nube)', '#64748b');
+    }
+  </script>
 </body>
 </html>
